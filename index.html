@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOIN WAR</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#07172c;
+ color:white;
+ font-family:Tahoma,sans-serif;
+}
+header{
+ height:65px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 20px;
+ background:#091e39;
+ border-bottom:1px solid #1763a0;
+}
+.logo{
+ color:#43aaff;
+ font-size:25px;
+ font-weight:bold;
+ letter-spacing:2px;
+}
+button{
+ cursor:pointer;
+ border:0;
+ border-radius:8px;
+ padding:13px 22px;
+ font-size:15px;
+ font-weight:bold;
+}
+.login-top{background:#087bd2;color:white}
+.screen{
+ min-height:calc(100vh - 65px);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+}
+.panel{
+ width:100%;
+ max-width:410px;
+ padding:30px;
+ background:#0d2747;
+ border:1px solid #1d5e91;
+ border-radius:15px;
+ box-shadow:0 0 30px #00172e;
+}
+h2{text-align:center;color:#52adff}
+input{
+ width:100%;
+ padding:15px;
+ margin:9px 0 17px;
+ border:1px solid #32648c;
+ border-radius:8px;
+ background:#07182c;
+ color:white;
+ font-size:15px;
+ outline:none;
+}
+input:focus{border-color:#48aaff}
+label{font-size:14px;color:#d9eaff}
+.submit{
+ width:100%;
+ background:#087bd2;
+ color:white;
+ margin-top:10px;
+}
+.switch{
+ display:block;
+ margin-top:20px;
+ text-align:center;
+ color:#5eb8ff;
+ cursor:pointer;
+}
+.support{
+ color:#ffdf36;
+ font-size:12px;
+ line-height:2;
+ margin-top:22px;
+}
+.error{
+ color:#ff5555;
+ font-size:13px;
+ min-height:20px;
+ margin-top:10px;
+}
+.hidden{display:none!important}
+#loading{
+ position:fixed;
+ inset:0;
+ z-index:5;
+ background:#06172c;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+}
+#loading h1{
+ font-size:35px;
+ color:#55b5ff;
+ text-shadow:0 0 20px #168cff;
+}
+#loading p{color:#b4d8ff}
+#game{
+ position:fixed;
+ inset:0;
+ background:#071a31;
+ overflow:auto;
+}
+.gamehead{
+ padding:20px;
+ background:#091e39;
+ text-align:center;
+ color:#58b7ff;
+ font-size:25px;
+ font-weight:bold;
+}
+.map{
+ margin:15px;
+ min-height:70vh;
+ border:1px solid #27669a;
+ border-radius:12px;
+ background-color:#102c50;
+ background-image:
+ linear-gradient(#23517b44 1px,transparent 1px),
+ linear-gradient(90deg,#23517b44 1px,transparent 1px);
+ background-size:28px 28px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+}
+/* قانون قدیمی SVG حذف شد */
+.land{
+ fill:#244d79;
+ stroke:#65baff;
+ stroke-width:1.2;
+}
+
+/* NOIN WAR FULLSCREEN WORLD MAP */
+body.playing { margin:0; padding:0; overflow:hidden; }
+body.playing header { display:none !important; }
+#game {
+ position:fixed !important;
+ inset:0 !important;
+ width:100vw !important;
+ height:100vh !important;
+ height:100dvh !important;
+ z-index:9999;
+ background:#081a32;
+ overflow:hidden;
+}
+#game .gamehead {
+ position:absolute;
+ top:98px;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:1201;
+ padding:0;
+ background:transparent;
+ color:white;
+ font-size:25px;
+ font-weight:900;
+ -webkit-text-stroke:1.5px black;
+ paint-order:stroke fill;
+ text-shadow:0 2px 3px #000;
+ pointer-events:none;
+ white-space:nowrap;
+}
+#game .map {
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:0;
+ overflow:hidden;
+ background:#0b203d;
+}
+#worldMap {
+ width:100%;
+ height:100%;
+ background-color:#0b203d;
+ background-image:
+ linear-gradient(rgba(67,145,205,.08) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(67,145,205,.08) 1px,transparent 1px);
+ background-size:42px 42px;
+}
+#worldMap .leaflet-overlay-pane path {
+ filter:drop-shadow(0 0 2px #249bff);
+}
+.leaflet-container { background:#0b203d; }
+.leaflet-tooltip {
+ background:#102d50;
+ color:#fff;
+ border:1px solid #55baff;
+ border-radius:6px;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+ background:#102d50;
+ color:white;
+}
+
+
+/* سیستم انتخاب کشور NOIN WAR */
+
+/* پنل اختصاصی کشور آزاد */
+
+.free-country-close {
+ position:absolute;
+ top:10px;
+ right:10px;
+ width:34px;
+ height:34px;
+ padding:0;
+ background:white;
+ color:#0d2747;
+ border:1px solid #b9e5ff;
+ border-radius:5px;
+ font-size:22px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.free-country-panel { position:relative; }
+.free-country-overlay {
+ position:fixed;
+ inset:0;
+ z-index:12500;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+ background:transparent;
+}
+.free-country-panel {
+ width:100%;
+ max-width:380px;
+ box-sizing:border-box;
+ padding:22px;
+ background:#0d2747;
+ border:2px solid #58b7ff;
+ border-radius:16px;
+ text-align:center;
+ box-shadow:0 0 25px #087bd255;
+}
+.free-country-header {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ margin-bottom:20px;
+}
+.free-country-header img {
+ width:48px;
+ height:auto;
+ border-radius:4px;
+}
+.free-country-name {
+ color:#68bdff;
+ font-size:22px;
+ font-weight:bold;
+}
+.free-country-stats {
+ display:flex;
+ gap:12px;
+ margin-bottom:20px;
+}
+.free-country-stat {
+ flex:1;
+ min-width:0;
+ padding:12px 5px;
+ border:1px solid #b9e5ff;
+ border-radius:10px;
+ color:white;
+}
+.free-country-stat-title {
+ color:#b9e5ff;
+ font-size:15px;
+ margin-bottom:9px;
+}
+.free-country-stat-value {
+ color:white;
+ font-size:19px;
+ font-weight:bold;
+}
+.free-country-capture {
+ width:100%;
+ padding:13px;
+ border:2px solid #b9e5ff;
+ border-radius:10px;
+ background:#42aef0;
+ color:white;
+ font-size:18px;
+ font-weight:bold;
+}
+
+.country-overlay {
+ position:fixed; inset:0; z-index:12000;
+ display:flex; align-items:center; justify-content:center;
+ padding:18px; background:#020b18dd;
+}
+.country-panel {
+ width:100%; max-width:380px; padding:24px;
+ background:#0d2747; border:1px solid #278bd0;
+ border-radius:16px; text-align:center;
+ box-shadow:0 0 30px #087bd255;
+}
+.country-panel h2 { color:#58b7ff; margin-top:0; }
+.country-panel p { line-height:2; color:#e4f2ff; }
+.country-panel img { width:64px; height:auto; margin:10px auto; display:block; }
+.country-actions { display:flex; gap:10px; margin-top:20px; }
+.country-actions button { flex:1; }
+.choose-btn { background:#087bd2; color:white; }
+.cancel-btn { background:#555f70; color:white; }
+.profile-btn { background:#72d7ff; color:#07518c; width:100%; margin-top:12px; }
+
+.owner-badge {
+ display:inline-block;
+ margin:4px auto 12px;
+ padding:3px 12px;
+ border:2px solid #ff8c00;
+ border-radius:20px;
+ background:rgba(255,195,0,0.22);
+ color:#ffd76a;
+ font-size:13px;
+ font-weight:bold;
+ box-shadow:0 0 7px #ffae0033;
+}
+.owner-name {
+ color:#ff3030;
+ font-size:10px;
+ font-weight:900;
+ margin:2px 5px;
+}
+.player-name-line {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;direction:rtl;gap:3px;margin:8px 0 2px;}
+.player-username {color:#fff;font-weight:bold;}
+.player-username.owner-gold-glow {background:linear-gradient(90deg,#9a6b10,#ffe58a,#c58a16,#fff1a8,#9a6b10);background-size:250% auto;color:transparent;-webkit-background-clip:text;background-clip:text;animation:sepehrGoldGlow 3s linear infinite;text-shadow:0 0 6px rgba(255,190,40,.35);}
+@keyframes sepehrGoldGlow {0%{background-position:0% center;}100%{background-position:250% center;}}
+
+
+.release-yes-btn {
+ background:#16a34a;
+ color:white;
+ flex:1;
+}
+.release-no-btn {
+ background:#dc2626;
+ color:white;
+ flex:1;
+}
+.release-btn { background:#e32636; color:#ffeb45; width:100%; margin-top:12px; }
+.back-btn { background:#e32636; color:white; width:100%; margin-top:20px; }
+.country-name { font-size:21px; font-weight:bold; color:#68bdff; }
+
+
+/* دکمه‌های پایین نقشه */
+#bottomGameButtons {
+ position:fixed;
+ bottom:18px;
+ left:14px;
+ right:14px;
+ z-index:11000;
+ display:flex;
+ justify-content:space-between;
+ gap:14px;
+ pointer-events:none;
+}
+#bottomGameButtons button {
+ flex:1;
+ min-height:48px;
+ border-radius:12px;
+ color:white;
+ font-size:17px;
+ font-weight:bold;
+ pointer-events:auto;
+}
+#openChatButton {
+ background:#72c8f2;
+ border:3px solid #1267bd;
+}
+#openStoreButton {
+ background:#e9b91e;
+ border:3px solid #f07819;
+}
+
+
+/* صفحه گفت‌وگوی NOIN WAR */
+#chatPage, #storePage {
+ position:fixed;
+ inset:0;
+ z-index:13000;
+ background:#081a32;
+ color:white;
+ padding:14px;
+ box-sizing:border-box;
+ direction:rtl;
+}
+#chatPage {
+ display:flex;
+ flex-direction:column;
+}
+#chatPage.hidden, #storePage.hidden {
+ display:none !important;
+}
+.chat-header {
+ display:flex;
+ flex-direction:row;
+ direction:ltr;
+ justify-content:space-between;
+ border-bottom:1px solid #263b55;
+ margin:-14px -14px 12px;
+ padding:0 12px;
+ background:#102744;
+}
+.chat-header button {
+ width:50%;
+ padding:17px 8px;
+ color:white;
+ background:transparent;
+ border:0;
+ border-bottom:4px solid transparent;
+ font-size:17px;
+ font-weight:bold;
+}
+.chat-header button.active {
+ border-bottom-color:#f2a6a6;
+ color:#ffffff;
+}
+.chat-content {
+ flex:1;
+ min-height:0;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+}
+.chat-messages {
+ flex:1;
+ overflow-y:auto;
+ padding:12px;
+}
+.chat-compose {
+ display:flex;
+ gap:8px;
+ padding:10px 0;
+}
+.chat-compose input {
+ flex:1;
+ min-width:0;
+ padding:12px;
+ border-radius:10px;
+ border:1px solid #426080;
+ background:#142e4c;
+ color:white;
+}
+.chat-compose button {
+ padding:10px 16px;
+ border:1px solid #f2a6a6;
+ border-radius:10px;
+ background:#245d91;
+ color:white;
+}
+.chat-back {
+ padding:12px;
+ margin-top:8px;
+ border:1px solid #e34b55;
+ border-radius:10px;
+ background:#b92838;
+ color:white;
+ font-weight:bold;
+}
+#storePage {
+ padding:0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+}
+#storeImage {
+ width:100%;
+ height:100%;
+ object-fit:contain;
+}
+#storeBackButton {
+ position:absolute;
+ top:12px;
+ right:12px;
+ z-index:2;
+}
+
+
+/* دکمه‌های پنل بازیکن دیگر */
+#otherPlayerPanel .country-panel button {
+ width:100%;
+ padding:12px;
+ margin-top:10px;
+ border-radius:10px;
+ font-size:16px;
+ font-weight:bold;
+}
+.other-alliance-btn {
+ background:#16a34a;
+ border:3px solid #f5e6c8;
+ color:white;
+}
+.other-chat-btn {
+ background:#e9b91e;
+ border:3px solid #f07819;
+ color:white;
+}
+.other-attack-btn {
+ background:#dc263e;
+ border:3px solid #f28aa0;
+ color:white;
+}
+.other-profile-btn {
+ background:#287bd2;
+ border:3px solid #c9efff;
+ color:white;
+}
+.other-diplomacy-btn {
+ background:#aeb8c2;
+ border:3px solid #687481;
+ color:white;
+}
+
+
+/* صفحه جدید تجهیزات جنگی */
+#equipmentPage, #infrastructurePage {
+ position:fixed;
+ inset:0;
+ z-index:14000;
+ padding:65px 16px 18px;
+ box-sizing:border-box;
+ overflow-y:auto;
+ direction:rtl;
+ background:#071a32;
+ color:white;
+}
+#equipmentPage.hidden, #infrastructurePage.hidden {
+ display:none !important;
+}
+.equipment-title {
+ text-align:center;
+ color:#ffd76a;
+ font-size:25px;
+ margin:8px 0 20px;
+}
+.equipment-list {
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+.equipment-item {
+ width:100%;
+ min-height:58px;
+ border:2px solid #e9b91e;
+ border-radius:12px;
+ background:linear-gradient(110deg,#102b50,#174b7d);
+ color:white;
+ font-size:20px;
+ font-weight:bold;
+}
+.store-page-back {
+ position:fixed;
+ top:12px;
+ right:12px;
+ z-index:3;
+ padding:10px 16px;
+ border:2px solid #e9b91e;
+ border-radius:10px;
+ background:#173b62;
+ color:white;
+ font-weight:bold;
+}
+
+
+/* محدوده‌های لمسی فروشگاه */
+.store-touch-zone {
+ position:absolute;
+ z-index:1;
+ padding:0;
+ margin:0;
+ border:0;
+ border-radius:12px;
+ background:transparent;
+ touch-action:none;
+ user-select:none;
+ -webkit-user-select:none;
+}
+.store-touch-zone.active {
+ background:rgba(255,195,0,0.25);
+ box-shadow:inset 0 0 35px rgba(255,205,0,0.9);
+ outline:3px solid #ffd700;
+ outline-offset:-5px;
+}
+
+
+/* نوار وضعیت بالای نقشه */
+.top-status-bar{
+ position:absolute;
+ top:10px;
+ left:10px;
+ right:10px;
+ height:76px;
+ box-sizing:border-box;
+ z-index:1200;
+ display:grid;
+ grid-template-columns:repeat(6,minmax(0,1fr));
+ align-items:center;
+ background:linear-gradient(110deg,#061a38,#101536);
+ border:3px solid #159df5;
+ border-radius:25px;
+ box-shadow:0 0 15px #087bd266;
+ color:white;
+ direction:ltr;
+}
+.status-item{
+ min-width:0;
+ height:52px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:3px;
+ border-right:1px solid #1765a8;
+ font-size:23px;
+ font-weight:bold;
+}
+.status-item:last-child{border-right:0}
+.status-icon{font-size:25px;line-height:28px}
+.status-value{
+ font-family:Arial,sans-serif;
+ font-size:19px;
+ font-weight:900;
+ color:white;
+ -webkit-text-stroke:1.2px black;
+ paint-order:stroke fill;
+ white-space:nowrap;
+ max-width:100%;
+ overflow:hidden;
+ text-overflow:clip;
+ font-variant-numeric:tabular-nums;
+}
+.status-robot{font-size:34px}
+#game .gamehead{top:98px}
+@media(max-width:420px){
+ .top-status-bar{left:7px;right:7px;height:68px;border-radius:20px}
+ .status-item{height:46px}
+ .status-icon{font-size:21px}
+ .status-value{font-size:16px}
+ .status-robot{font-size:29px}
+ #game .gamehead{top:88px}
+}
+
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+
+<header>
+ <div class="logo">NOIN WAR</div>
+ <button class="login-top" onclick="showLogin()">ورود</button>
+</header>
+
+<section class="screen" id="register">
+ <div class="panel">
+  <h2>ایجاد حساب کاربری</h2>
+
+  <form onsubmit="registerUser(event)">
+   <label>یوزر خود را وارد کنید</label>
+   <input id="regUser" required minlength="3" maxlength="20" placeholder="نام کاربری">
+
+   <label>رمز عبور خود را بنویسید</label>
+   <input id="regPass" type="password" required minlength="4" placeholder="رمز عبور">
+
+   <label>تکرار رمز عبور</label>
+   <input id="regRepeat" type="password" required placeholder="تکرار رمز عبور">
+
+   <div class="support">
+    اگه با خطا رو به رو شدید به آیدی زیر در روبیکا پیام دهید:
+    <br>@sepehr_hx1
+   </div>
+
+   <div class="error" id="regError"></div>
+   <button class="submit">ایجاد حساب کاربری</button>
+  </form>
+ </div>
+</section>
+
+<section class="screen hidden" id="login">
+ <div class="panel">
+  <h2>ورود به NOIN WAR</h2>
+
+  <form onsubmit="loginUser(event)">
+   <label>نام کاربری خود را وارد کنید</label>
+   <input id="loginUser" required placeholder="نام کاربری">
+
+   <label>رمز عبور را وارد کنید</label>
+   <input id="loginPass" type="password" required placeholder="رمز عبور">
+
+   <div class="error" id="loginError"></div>
+   <button type="button" class="submit" onclick="window.loginUser(event)">ورود به بازی</button>
+  </form>
+
+  <span class="switch" onclick="showRegister()">ثبت نام</span>
+ </div>
+</section>
+
+<div id="loading" class="hidden">
+ <h1>درحال ثبت نام</h1>
+ <p>لطفاً صبور باشید...</p>
+</div>
+
+
+<section id="game" class="hidden">
+ <div class="top-status-bar">
+  <div class="status-item"><span class="status-robot">🤖</span></div>
+  <div class="status-item"><span class="status-icon">👥</span><span class="status-value">0</span></div>
+  <div class="status-item"><span class="status-icon">⚡</span><span class="status-value">0/0</span></div>
+  <div class="status-item"><span class="status-icon">🪙</span><span class="status-value" id="coinBalance">30</span></div>
+  <div class="status-item"><span class="status-icon">🌾</span><span class="status-value">0</span></div>
+  <div class="status-item"><span class="status-icon">🛢️</span><span class="status-value">0</span></div>
+ </div>
+ <div class="gamehead">NOIN WAR</div>
+
+ <div class="map"><div id="worldMap"></div></div>
+ <div id="bottomGameButtons">
+  <button id="openChatButton" onclick="openChatPage()">گفت‌وگو</button>
+  <button id="openStoreButton" onclick="openStorePage()">فروشگاه</button>
+ </div>
+
+ <div id="chatPage" class="hidden">
+  <div class="chat-header">
+   <button onclick="switchChatTab('private')" id="privateTab">خصوصی</button>
+   <button onclick="switchChatTab('global')" id="globalTab" class="active">جهانی</button>
+  </div>
+  <div id="globalChat" class="chat-content">
+   <div id="globalMessages" class="chat-messages"></div>
+   <div class="chat-compose">
+    <input id="globalMessageInput" placeholder="پیامت را بنویس...">
+    <button onclick="sendGlobalMessage()">ارسال</button>
+   </div>
+  </div>
+  <div id="privateChat" class="chat-content hidden">
+   <div id="privateList"></div>
+   <div id="privateConversation" class="hidden">
+    <div id="privateMessages" class="chat-messages"></div>
+    <div class="chat-compose">
+     <input id="privateMessageInput" placeholder="پیامت را بنویس...">
+     <button onclick="sendPrivateMessage()">ارسال</button>
+    </div>
+   </div>
+  </div>
+  <button class="chat-back" onclick="closeChatPage()">بازگشت ⬅️</button>
+ </div>
+
+ <div id="storePage" class="hidden">
+  <img id="storeImage" src="store-loading.jpg" alt="فروشگاه NOIN WAR">
+  <button class="store-touch-zone" id="equipmentTouch"
+   aria-label="تجهیزات جنگی"
+   onpointerdown="storeTouchStart(event)"
+   onpointerup="storeTouchEnd(event,'equipment')"
+   onpointercancel="storeTouchCancel(event)"></button>
+  <button class="store-touch-zone" id="infrastructureTouch"
+   aria-label="زیرساخت"
+   onpointerdown="storeTouchStart(event)"
+   onpointerup="storeTouchEnd(event,'infrastructure')"
+   onpointercancel="storeTouchCancel(event)"></button>
+  <button id="storeBackButton" onclick="closeStorePage()">بازگشت ⬅️</button>
+ </div>
+
+
+ <div id="equipmentPage" class="hidden">
+  <button class="store-page-back" onclick="backToStore()">بازگشت ⬅️</button>
+  <h2 class="equipment-title">تجهیزات جنگی</h2>
+  <div class="equipment-list">
+   <button class="equipment-item">سرباز</button>
+   <button class="equipment-item">تانک</button>
+   <button class="equipment-item">جنگنده</button>
+   <button class="equipment-item">بمب‌افکن</button>
+   <button class="equipment-item">موشک</button>
+   <button class="equipment-item">ماشین جنگی</button>
+   <button class="equipment-item">پهپاد</button>
+   <button class="equipment-item">ناو</button>
+   <button class="equipment-item">ناوشکن</button>
+   <button class="equipment-item">پدافند</button>
+  </div>
+ </div>
+
+ <div id="infrastructurePage" class="hidden">
+  <button class="store-page-back" onclick="backToStore()">بازگشت ⬅️</button>
+  <h2 class="equipment-title">زیرساخت</h2>
+ </div>
+
+
+<div id="freeCountryPanel" class="free-country-overlay hidden">
+ <div class="free-country-panel">
+  <button class="free-country-close" onclick="closeFreeCountryPanel()">X</button>
+  <div class="free-country-header">
+   <img id="freeCountryFlag" src="" alt="پرچم کشور">
+   <div class="free-country-name" id="freeCountryName"></div>
+  </div>
+  <div class="free-country-stats">
+   <div class="free-country-stat">
+    <div class="free-country-stat-title">جمعیت</div>
+    <div class="free-country-stat-value" id="freeCountryPopulation">---</div>
+   </div>
+   <div class="free-country-stat">
+    <div class="free-country-stat-title">کشور</div>
+    <div class="free-country-stat-value">آزاد</div>
+   </div>
+  </div>
+  <button class="free-country-capture" onclick="captureFreeCountry()">تصرف کشور</button>
+ </div>
+</div>
+
+ <div id="countryConfirm" class="country-overlay hidden">
+  <div class="country-panel">
+   <h2>انتخاب کشور</h2>
+   <p id="confirmCountryText"></p>
+   <div class="country-actions">
+    <button class="choose-btn" onclick="confirmCountrySelection()">انتخاب</button>
+    <button class="cancel-btn" onclick="closeCountryWindows()">انصراف</button>
+   </div>
+  </div>
+ </div>
+
+ <div id="countryInfo" class="country-overlay hidden">
+  <div class="country-panel">
+   <img id="ownedCountryFlag" src="" alt="پرچم کشور">
+   <div class="country-name" id="ownedCountryName"></div>
+   <div class="player-name-line"><span>بازیکن:</span><span id="ownedCountryUsername" class="player-username"></span><span id="ownedCountryOwner" class="owner-name hidden">Owner</span></div><div id="ownedCountryBadge" class="owner-badge hidden">مالک بازی 👑</div>
+   <button class="profile-btn" onclick="openPlayerProfile()">پروفایل</button>
+   <button class="release-btn" onclick="releaseMyCountry()">آزادسازی کشور</button>
+   <button class="back-btn" onclick="closeCountryWindows()">بازگشت ⬅️</button>
+  </div>
+ </div>
+
+ <div id="otherPlayerPanel" class="country-overlay hidden">
+  <div class="country-panel">
+   <div class="country-name" id="otherCountryName"></div>
+   <div class="player-name-line"><span>بازیکن:</span><span id="otherPlayerUsername" class="player-username"></span><span id="otherPlayerOwner" class="owner-name hidden">Owner</span></div><div id="otherPlayerBadge" class="owner-badge hidden">مالک بازی 👑</div>
+   <button class="other-alliance-btn" onclick="requestAlliance()">درخواست اتحاد 🤝</button>
+   <button class="other-chat-btn" onclick="openOtherPlayerChat()">چت 📨</button>
+   <button class="other-attack-btn" onclick="requestMilitaryAction()">حملهٔ نظامی ⚔️</button>
+   <button class="other-profile-btn" onclick="openOtherPlayerProfile()">پروفایل 👤</button>
+   <button class="other-diplomacy-btn" onclick="openDiplomacy()">دیپلماسی 🌐</button>
+   <button class="back-btn" onclick="closeCountryWindows()">بازگشت ⬅️</button>
+  </div>
+ </div>
+
+ <div id="releaseConfirm" class="country-overlay hidden">
+  <div class="country-panel">
+   <h2>آزادسازی کشور</h2>
+   <p>آیا می‌خواهید کشورتان را آزاد کنید؟</p>
+   <p>توجه داشته باشید که کشور آزاد می‌شود و شما به حالت اول برمی‌گردید.</p>
+   <div class="country-actions">
+    <button class="release-yes-btn" onclick="confirmReleaseCountry()">بله</button>
+    <button class="release-no-btn" onclick="cancelReleaseCountry()">خیر</button>
+   </div>
+  </div>
+ </div>
+
+ <div id="playerProfile" class="country-overlay hidden">
+  <div class="country-panel">
+   <h2>پروفایل بازیکن</h2>
+   <p id="profileUsername"></p>
+   <div id="ownerBadge" class="owner-badge hidden">مالک بازی 👑</div>
+   <p id="profileWars"></p>
+   <p id="profilePlayTime"></p>
+   <button class="back-btn" onclick="closePlayerProfile()">بازگشت ⬅️</button>
+  </div>
+ </div>
+
+</section>
+
+
+<script>
+function showLogin(){
+ document.getElementById('register').classList.add('hidden');
+ document.getElementById('login').classList.remove('hidden');
+}
+function showRegister(){
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('register').classList.remove('hidden');
+}
+function getUsers(){
+ return JSON.parse(localStorage.getItem('noin_users') || '{}');
+}
+function startGame(){
+ window.noinCurrentUser = localStorage.getItem('noin_current_user') || '';
+ updateCoinDisplay();
+ recordPlayDay();
+ document.getElementById('register').classList.add('hidden');
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('loading').classList.remove('hidden');
+ setTimeout(()=>{
+  document.getElementById('loading').classList.add('hidden');
+  document.body.classList.add('playing');
+  document.getElementById('game').classList.remove('hidden');
+  setTimeout(()=>{if(window.noinMap){window.noinMap.invalidateSize(true);if(window.noinWorldBounds.isValid()) window.noinMap.fitBounds(window.noinWorldBounds,{padding:[20,20]});}},700);
+
+ },5000);
+}
+function registerUser(e){
+ e.preventDefault();
+ let user=document.getElementById('regUser').value.trim();
+ let pass=document.getElementById('regPass').value;
+ let repeat=document.getElementById('regRepeat').value;
+ let error=document.getElementById('regError');
+ let users=getUsers();
+
+ if(users[user]){
+  error.textContent='نام کاربری تکراری است';
+  return;
+ }
+ if(pass!==repeat){
+  error.textContent='رمزهای عبور یکسان نیستند';
+  return;
+ }
+ users[user]=pass;
+ localStorage.setItem('noin_users',JSON.stringify(users));
+ localStorage.setItem('noin_current_user',user);
+ startGame();
+}
+window.loginUser = function(e){
+
+ if(e){ e.preventDefault(); e.stopPropagation(); }
+ const user=document.getElementById('loginUser').value.trim();
+ const pass=document.getElementById('loginPass').value;
+ const errorBox=document.getElementById('loginError');
+ errorBox.textContent='';
+ try {
+  const users=getUsers();
+  if(!users[user]){
+   errorBox.textContent='نام کاربری پیدا نشد';
+   return;
+  }
+  if(users[user]!==pass){
+   errorBox.textContent='رمز عبور اشتباه است';
+   return;
+  }
+  localStorage.setItem('noin_current_user',user);
+  startGame();
+ } catch(err) {
+  errorBox.textContent='خطا در خواندن اطلاعات حساب';
+  console.error(err);
+ }
+};
+</script>
+<script>
+const savedUsers = JSON.parse(localStorage.getItem('noin_users') || '{}');
+if (Object.keys(savedUsers).length > 0) {
+ document.getElementById('register').classList.add('hidden');
+ document.getElementById('login').classList.remove('hidden');
+}
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+window.noinCountryLayers = {};
+window.noinCurrentUser = localStorage.getItem('noin_current_user') || '';
+window.noinPendingCountry = null;
+
+function getCountryOwners(){
+ try { return JSON.parse(localStorage.getItem('noin_country_owners') || '{}'); }
+ catch(e) { return {}; }
+}
+function saveCountryOwners(owners){
+ localStorage.setItem('noin_country_owners', JSON.stringify(owners));
+}
+
+const NOIN_MAX_COINS = 999000000;
+
+function getPlayerWallets(){
+ try { return JSON.parse(localStorage.getItem('noin_wallets') || '{}'); }
+ catch(e) { return {}; }
+}
+
+function getPlayerCoins(){
+ const user = window.noinCurrentUser;
+ if(!user) return 0;
+ const wallets = getPlayerWallets();
+ if(!Number.isFinite(wallets[user])) {
+  wallets[user] = 30;
+  localStorage.setItem('noin_wallets',JSON.stringify(wallets));
+ }
+ return Math.min(NOIN_MAX_COINS,Math.max(0,Math.floor(wallets[user])));
+}
+
+function savePlayerCoins(amount){
+ const user = window.noinCurrentUser;
+ if(!user) return 0;
+ const wallets = getPlayerWallets();
+ const current = Number.isFinite(wallets[user]) ? wallets[user] : 30;
+ wallets[user] = Math.min(NOIN_MAX_COINS,Math.max(0,Math.floor(amount)));
+ localStorage.setItem('noin_wallets',JSON.stringify(wallets));
+ updateCoinDisplay();
+ return wallets[user] - current;
+}
+
+function addPlayerCoins(amount){
+ if(!Number.isFinite(amount) || amount <= 0) return 0;
+ const current = getPlayerCoins();
+ return savePlayerCoins(current + Math.floor(amount));
+}
+
+function spendPlayerCoins(amount){
+ if(!Number.isFinite(amount) || amount <= 0) return false;
+ const current = getPlayerCoins();
+ if(current < amount) return false;
+ savePlayerCoins(current - Math.floor(amount));
+ return true;
+}
+
+function formatPlayerCoins(value){
+ value = Math.max(0,Math.floor(value));
+ if(value >= 1000000){
+  const millions = Math.floor(value/1000000);
+  const decimal = Math.floor((value%1000000)/100000);
+  return decimal ? millions+'m.'+decimal : millions+'m';
+ }
+ if(value >= 10000) return Math.floor(value/1000)+'k';
+ return String(value);
+}
+
+function updateCoinDisplay(){
+ const el = document.getElementById('coinBalance');
+ if(el) el.textContent = formatPlayerCoins(getPlayerCoins());
+}
+
+function getPlayerStats(){
+ try { return JSON.parse(localStorage.getItem('noin_stats') || '{}'); }
+ catch(e) { return {}; }
+}
+function savePlayerStats(stats){
+ localStorage.setItem('noin_stats', JSON.stringify(stats));
+}
+function recordPlayDay(){
+ const user = window.noinCurrentUser;
+ if(!user) return;
+ const stats = getPlayerStats();
+ if(!stats[user]) stats[user] = {wars:0, playDays:0, lastDay:''};
+ const today = new Date().toLocaleDateString('en-CA');
+ if(stats[user].lastDay !== today){
+  stats[user].playDays = (stats[user].playDays || 0) + 1;
+  stats[user].lastDay = today;
+ }
+ savePlayerStats(stats);
+}
+function randomCountryColor(owners){
+ const used = Object.values(owners).map(x => x.hue);
+ for(let tries=0; tries<300; tries++){
+  const hue = Math.floor(Math.random()*360);
+  if(used.every(old => {
+   let diff = Math.abs(hue-old);
+   return Math.min(diff,360-diff) >= 18;
+  })){
+   return {hue, color:'hsl('+hue+', 72%, 48%)'};
+  }
+ }
+ const hue = Math.floor(Math.random()*360);
+ return {hue, color:'hsl('+hue+', 72%, 48%)'};
+}
+
+window.noinPopulationData = null;
+window.noinPendingFreeCountry = null;
+
+async function loadPopulationData(){
+ if(window.noinPopulationData) return window.noinPopulationData;
+ try{
+  const response = await fetch('population-data.json');
+  if(!response.ok) throw new Error('Population data unavailable');
+  window.noinPopulationData = await response.json();
+  return window.noinPopulationData;
+ }catch(error){
+  console.error('خطا در دریافت جمعیت کشورها:',error);
+  return {};
+ }
+}
+
+function formatCountryPopulation(value){
+ if(!Number.isFinite(value)) return 'نامشخص';
+ const billions = Math.floor(value/1000000000);
+ const millions = Math.floor((value%1000000000)/1000000);
+ if(billions) return billions+'mi'+millions+'m';
+ return millions+'m';
+}
+
+async function showFreeCountryPanel(name, iso, alpha2){
+ const owners = getCountryOwners();
+ if(owners[iso]) return;
+ window.noinPendingFreeCountry = {name,iso,alpha2};
+ closeCountryWindows();
+ document.getElementById('freeCountryName').textContent = name;
+ document.getElementById('freeCountryFlag').src =
+  alpha2 ? 'https://flagcdn.com/w80/'+alpha2.toLowerCase()+'.png' : '';
+ document.getElementById('freeCountryPopulation').textContent = 'درحال بارگذاری...';
+ document.getElementById('freeCountryPanel').classList.remove('hidden');
+
+ const population = await loadPopulationData();
+ if(!window.noinPendingFreeCountry || window.noinPendingFreeCountry.iso !== iso) return;
+ document.getElementById('freeCountryPopulation').textContent =
+  formatCountryPopulation(population[alpha2] || NaN);
+}
+
+
+function closeFreeCountryPanel(){
+ window.noinPendingFreeCountry = null;
+ document.getElementById('freeCountryPanel').classList.add('hidden');
+}
+function captureFreeCountry(){
+ return;
+}
+
+function showCountryConfirm(name, iso, alpha2){
+ window.noinPendingCountry = {name, iso, alpha2};
+ document.getElementById('confirmCountryText').textContent =
+  'آیا می‌خواهید کشور '+name+' را انتخاب کنید؟';
+ document.getElementById('countryConfirm').classList.remove('hidden');
+}
+function closeCountryWindows(){
+ ['countryConfirm','countryInfo','playerProfile','releaseConfirm','otherPlayerPanel','freeCountryPanel'].forEach(id =>
+  document.getElementById(id).classList.add('hidden'));
+ window.noinPendingCountry = null;
+}
+
+window.noinSelectedOtherPlayer = null;
+
+function showOtherPlayer(iso){
+ const owner = getCountryOwners()[iso];
+ if(!owner) return;
+ closeCountryWindows();
+ window.noinSelectedOtherPlayer = owner.username;
+ document.getElementById('otherCountryName').textContent = owner.name;
+ document.getElementById('otherPlayerUsername').textContent = owner.username;
+ document.getElementById('otherPlayerUsername').classList.toggle('owner-gold-glow', owner.username === 'Sepehr');
+ document.getElementById('otherPlayerOwner').classList.toggle('hidden', owner.username !== 'Sepehr');
+ document.getElementById('otherPlayerBadge').classList.toggle('hidden', owner.username !== 'Sepehr');
+ document.getElementById('otherPlayerPanel').classList.remove('hidden');
+}
+function confirmCountrySelection(){
+ const pending = window.noinPendingCountry;
+ const user = window.noinCurrentUser;
+ if(!pending || !user) return;
+ const owners = getCountryOwners();
+ if(owners[pending.iso]){
+  alert('این کشور قبلاً انتخاب شده است.');
+  closeCountryWindows();
+  return;
+ }
+ if(Object.values(owners).some(owner => owner.username === user)){
+  alert('شما قبلاً یک کشور انتخاب کرده‌اید. ابتدا آن را آزاد کنید.');
+  closeCountryWindows();
+  return;
+ }
+ const chosen = randomCountryColor(owners);
+ owners[pending.iso] = {
+  username:user, name:pending.name, alpha2:pending.alpha2,
+  color:chosen.color, hue:chosen.hue
+ };
+ saveCountryOwners(owners);
+ const layer = window.noinCountryLayers[pending.iso];
+ if(layer) layer.setStyle({color:'#ffffff',weight:1.8,fillColor:chosen.color,fillOpacity:0.88});
+ closeCountryWindows();
+ showOwnedCountry(pending.iso);
+}
+function showOwnedCountry(iso){
+ const owner = getCountryOwners()[iso];
+ if(!owner) return;
+ const flag = document.getElementById('ownedCountryFlag');
+ flag.src = owner.alpha2
+  ? 'https://flagcdn.com/w80/'+owner.alpha2.toLowerCase()+'.png' : '';
+ document.getElementById('ownedCountryName').textContent = owner.name;
+ document.getElementById('ownedCountryUsername').textContent = owner.username;
+ document.getElementById('ownedCountryUsername').classList.toggle('owner-gold-glow', owner.username === 'Sepehr');
+ document.getElementById('ownedCountryOwner').classList.toggle('hidden', owner.username !== 'Sepehr');
+ document.getElementById('ownedCountryBadge').classList.toggle('hidden', owner.username !== 'Sepehr');
+ document.getElementById('countryInfo').classList.remove('hidden');
+}
+function openPlayerProfile(){
+ const user = window.noinCurrentUser;
+ window.noinProfileReturnPanel = 'countryInfo';
+ showPlayerProfileData(user);
+}
+function openOtherPlayerProfile(){
+ const user = window.noinSelectedOtherPlayer;
+ if(!user) return;
+ window.noinProfileReturnPanel = 'otherPlayerPanel';
+ showPlayerProfileData(user);
+}
+function showPlayerProfileData(user){
+ const stats = getPlayerStats();
+ const data = stats[user] || {wars:0,playDays:0};
+ document.getElementById('profileUsername').textContent = 'نام کاربری: '+user;
+ document.getElementById('ownerBadge').classList.toggle('hidden', user !== 'Sepehr');
+ document.getElementById('profileWars').textContent = 'تعداد جنگ‌ها: '+(data.wars || 0);
+ document.getElementById('profilePlayTime').textContent = 'تایم پلی: '+(data.playDays || 0)+' روز';
+ document.getElementById('countryInfo').classList.add('hidden');
+ document.getElementById('otherPlayerPanel').classList.add('hidden');
+ document.getElementById('playerProfile').classList.remove('hidden');
+}
+function closePlayerProfile(){
+ document.getElementById('playerProfile').classList.add('hidden');
+ const returnPanel = window.noinProfileReturnPanel || 'countryInfo';
+ document.getElementById(returnPanel).classList.remove('hidden');
+}
+function releaseMyCountry(){
+ const user = window.noinCurrentUser;
+ const owners = getCountryOwners();
+ const entry = Object.entries(owners).find(([iso,owner]) => owner.username === user);
+ if(!entry) return;
+ document.getElementById('countryInfo').classList.add('hidden');
+ document.getElementById('releaseConfirm').classList.remove('hidden');
+}
+
+function cancelReleaseCountry(){
+ document.getElementById('releaseConfirm').classList.add('hidden');
+ document.getElementById('countryInfo').classList.remove('hidden');
+}
+
+function confirmReleaseCountry(){
+ const user = window.noinCurrentUser;
+ const owners = getCountryOwners();
+ const entry = Object.entries(owners).find(([iso,owner]) => owner.username === user);
+ if(!entry) return;
+ const [iso] = entry;
+ delete owners[iso];
+ saveCountryOwners(owners);
+ const layer = window.noinCountryLayers[iso];
+ if(layer) layer.setStyle({color:'#65bdff',weight:1.15,fillColor:'#28517c',fillOpacity:0.72});
+ closeCountryWindows();
+}
+function incrementNoinWars(){
+ const user = window.noinCurrentUser;
+ if(!user) return;
+ const stats = getPlayerStats();
+ if(!stats[user]) stats[user] = {wars:0,playDays:0,lastDay:''};
+ stats[user].wars = (stats[user].wars || 0) + 1;
+ savePlayerStats(stats);
+}
+</script>
+
+
+<script>
+function openChatPage(){
+ document.getElementById('chatPage').classList.remove('hidden');
+ document.getElementById('storePage').classList.add('hidden');
+ document.getElementById('bottomGameButtons').classList.add('hidden');
+ document.getElementById('privateList').classList.remove('hidden');
+ document.getElementById('privateConversation').classList.add('hidden');
+ switchChatTab('global');
+ renderGlobalMessages();
+}
+function closeChatPage(){
+ document.getElementById('chatPage').classList.add('hidden');
+ document.getElementById('bottomGameButtons').classList.remove('hidden');
+}
+function switchChatTab(tab){
+ const global = tab === 'global';
+ document.getElementById('globalChat').classList.toggle('hidden',!global);
+ document.getElementById('privateChat').classList.toggle('hidden',global);
+ document.getElementById('globalTab').classList.toggle('active',global);
+ document.getElementById('privateTab').classList.toggle('active',!global);
+ if(!global) renderPrivateList();
+}
+function getLocalGlobalMessages(){
+ try { return JSON.parse(localStorage.getItem('noin_global_messages') || '[]'); }
+ catch(e){ return []; }
+}
+function renderGlobalMessages(){
+ const area = document.getElementById('globalMessages');
+ if(!area) return;
+ area.innerHTML = '';
+ getLocalGlobalMessages().forEach(msg=>{
+  const item = document.createElement('div');
+  item.style.cssText = 'background:#142e4c;padding:10px 13px;border-radius:12px;margin:8px 0;overflow-wrap:anywhere';
+  const heading = document.createElement('div');
+  heading.style.cssText = 'color:#8bcaff;font-size:13px;margin-bottom:6px';
+  heading.textContent = (msg.country || 'بدون کشور') + ' • ' + msg.user;
+  const body = document.createElement('div');
+  body.textContent = msg.text;
+  item.append(heading,body);
+  area.appendChild(item);
+ });
+ area.scrollTop = area.scrollHeight;
+}
+function sendGlobalMessage(){
+ const input = document.getElementById('globalMessageInput');
+ const text = input.value.trim();
+ const user = window.noinCurrentUser || localStorage.getItem('noin_current_user') || '';
+ if(!text) return;
+ if(!user){ alert('ابتدا وارد حساب کاربری شوید.'); return; }
+ const owners = getCountryOwners();
+ const owned = Object.values(owners).find(x=>x.username === user);
+ const messages = getLocalGlobalMessages();
+ messages.push({user,country:owned ? owned.name : 'بدون کشور',text,at:Date.now()});
+ localStorage.setItem('noin_global_messages',JSON.stringify(messages));
+ input.value = '';
+ renderGlobalMessages();
+}
+function renderPrivateList(){
+ const list = document.getElementById('privateList');
+ if(!list) return;
+ let chats = {};
+ try { chats = JSON.parse(localStorage.getItem('noin_private_chats') || '{}'); } catch(e){}
+ const names = Object.keys(chats);
+ list.innerHTML = '';
+ if(!names.length){
+  list.textContent = 'پیامی وجود ندارد';
+  list.style.cssText = 'text-align:center;color:#b9cde0;padding:45px 10px';
+  return;
+ }
+ names.forEach(name=>{
+  const button = document.createElement('button');
+  button.style.cssText = 'display:block;width:100%;text-align:right;padding:16px;background:#102744;color:white;border:0;border-bottom:1px solid #050b12';
+  const last = chats[name][chats[name].length-1];
+  button.textContent = name + ' — ' + (last ? last.text : '');
+  button.onclick = ()=>openLocalPrivateChat(name);
+  list.appendChild(button);
+ });
+}
+function requestAlliance(){
+ alert('بخش درخواست اتحاد در حال ساخت است.');
+}
+function requestMilitaryAction(){
+ alert('بخش حمله نظامی بازی در حال ساخت است.');
+}
+function openDiplomacy(){
+ alert('بخش دیپلماسی در حال ساخت است.');
+}
+
+function openOtherPlayerChat(){
+ const target = window.noinSelectedOtherPlayer;
+ if(!target) return;
+ document.getElementById('otherPlayerPanel').classList.add('hidden');
+ document.getElementById('chatPage').classList.remove('hidden');
+ document.getElementById('bottomGameButtons').classList.add('hidden');
+ switchChatTab('private');
+ openLocalPrivateChat(target);
+}
+
+function openLocalPrivateChat(name){
+ window.noinPrivateTarget = name;
+ document.getElementById('privateList').classList.add('hidden');
+ document.getElementById('privateConversation').classList.remove('hidden');
+ renderPrivateMessages();
+}
+function renderPrivateMessages(){
+ const area = document.getElementById('privateMessages');
+ let chats = {};
+ try { chats = JSON.parse(localStorage.getItem('noin_private_chats') || '{}'); } catch(e){}
+ area.innerHTML = '';
+ (chats[window.noinPrivateTarget] || []).forEach(msg=>{
+  const bubble = document.createElement('div');
+  bubble.style.cssText = 'background:#173b5c;padding:10px;border-radius:12px;margin:8px 0;overflow-wrap:anywhere';
+  bubble.textContent = msg.user + ': ' + msg.text + '  ✓';
+  area.appendChild(bubble);
+ });
+ area.scrollTop = area.scrollHeight;
+}
+function sendPrivateMessage(){
+ const input = document.getElementById('privateMessageInput');
+ const text = input.value.trim();
+ const user = window.noinCurrentUser || localStorage.getItem('noin_current_user') || '';
+ const target = window.noinPrivateTarget;
+ if(!text || !target || !user) return;
+ let chats = {};
+ try { chats = JSON.parse(localStorage.getItem('noin_private_chats') || '{}'); } catch(e){}
+ if(!chats[target]) chats[target] = [];
+ chats[target].push({user,text,at:Date.now()});
+ localStorage.setItem('noin_private_chats',JSON.stringify(chats));
+ input.value = '';
+ renderPrivateMessages();
+}
+
+function positionStoreTouchZones(){
+ const img = document.getElementById('storeImage');
+ const page = document.getElementById('storePage');
+ if(!img.naturalWidth || !img.naturalHeight) return;
+
+ const box = img.getBoundingClientRect();
+ const parent = page.getBoundingClientRect();
+ const scale = Math.min(
+  box.width / img.naturalWidth,
+  box.height / img.naturalHeight
+ );
+ const width = img.naturalWidth * scale;
+ const height = img.naturalHeight * scale;
+ const left = box.left - parent.left + (box.width - width) / 2;
+ const top = box.top - parent.top + (box.height - height) / 2;
+
+ const equipment = document.getElementById('equipmentTouch');
+ const infrastructure = document.getElementById('infrastructureTouch');
+
+ equipment.style.left = left + 'px';
+ equipment.style.top = top + 'px';
+ equipment.style.width = width + 'px';
+ equipment.style.height = (height * 0.485) + 'px';
+
+ infrastructure.style.left = left + 'px';
+ infrastructure.style.top = (top + height * 0.502) + 'px';
+ infrastructure.style.width = width + 'px';
+ infrastructure.style.height = (height * 0.498) + 'px';
+}
+
+function storeTouchStart(event){
+ event.preventDefault();
+ event.currentTarget.classList.add('active');
+ try {
+  event.currentTarget.setPointerCapture(event.pointerId);
+ } catch(e) {}
+}
+
+function storeTouchEnd(event, destination){
+ const zone = event.currentTarget;
+ const rect = zone.getBoundingClientRect();
+ const inside =
+  event.clientX >= rect.left &&
+  event.clientX <= rect.right &&
+  event.clientY >= rect.top &&
+  event.clientY <= rect.bottom;
+
+ zone.classList.remove('active');
+
+ if(!inside) return;
+
+ if(destination === 'equipment') openEquipmentPage();
+ if(destination === 'infrastructure') openInfrastructurePage();
+}
+
+function storeTouchCancel(event){
+ event.currentTarget.classList.remove('active');
+}
+
+window.addEventListener('resize', positionStoreTouchZones);
+
+function openStorePage(){
+ document.getElementById('chatPage').classList.add('hidden');
+ document.getElementById('storePage').classList.remove('hidden');
+ document.getElementById('bottomGameButtons').classList.add('hidden');
+
+ const img = document.getElementById('storeImage');
+ img.onload = positionStoreTouchZones;
+ img.src = 'store-loading.jpg';
+
+ clearTimeout(window.storeLoadingTimer);
+ window.storeLoadingTimer = setTimeout(() => {
+  if (!document.getElementById('storePage').classList.contains('hidden')) {
+   img.src = 'store-main.png';
+  }
+ }, 1500);
+}
+function openEquipmentPage(){
+ document.getElementById('storePage').classList.add('hidden');
+ document.getElementById('equipmentPage').classList.remove('hidden');
+}
+function openInfrastructurePage(){
+ document.getElementById('storePage').classList.add('hidden');
+ document.getElementById('infrastructurePage').classList.remove('hidden');
+}
+function backToStore(){
+ document.getElementById('equipmentPage').classList.add('hidden');
+ document.getElementById('infrastructurePage').classList.add('hidden');
+ document.getElementById('storePage').classList.remove('hidden');
+}
+function closeStorePage(){
+ clearTimeout(window.storeLoadingTimer);
+ document.getElementById('storePage').classList.add('hidden');
+ document.getElementById('bottomGameButtons').classList.remove('hidden');
+}
+</script>
+
+<script>
+(async function(){
+ const map = L.map('worldMap', {
+  center:[20,0],
+  zoom:2,
+  minZoom:2,
+  maxZoom:9,
+  zoomControl:true,
+  dragging:true,
+  touchZoom:true,
+  scrollWheelZoom:true,
+  worldCopyJump:true
+ });
+ window.noinMap = map;
+
+ let selectedCountry = null;
+
+ try {
+  const response = await fetch('countries-lite.geojson');
+  if (!response.ok) throw new Error('فایل نقشه دریافت نشد');
+  const data = await response.json();
+
+
+  const countryLayer = L.geoJSON(data, {
+   style:{
+    color:'#65bdff',
+    weight:1.15,
+    opacity:1,
+    fillColor:'#28517c',
+    fillOpacity:0.72
+   },
+   onEachFeature:function(feature, layer){
+    const name = feature.properties.name || 'کشور بدون نام';
+    const iso = feature.properties['ISO3166-1-Alpha-3'] || name;
+    const alpha2 = feature.properties['ISO3166-1-Alpha-2'] || '';
+    window.noinCountryLayers[iso] = layer;
+
+    const savedOwner = getCountryOwners()[iso];
+    if(savedOwner){
+     layer.setStyle({
+      color:'#ffffff',
+      weight:1.8,
+      fillColor:savedOwner.color,
+      fillOpacity:0.88
+     });
+    }
+
+    layer.bindTooltip(name, {sticky:true});
+    layer.on('mouseover',function(){
+     if (selectedCountry !== layer && !getCountryOwners()[iso]) {
+      layer.setStyle({color:'#ffffff',weight:2,fillColor:'#3979ad'});
+     }
+    });
+    layer.on('mouseout',function(){
+     if (selectedCountry !== layer && !getCountryOwners()[iso]) {
+      layer.setStyle({color:'#65bdff',weight:1.15,fillColor:'#28517c'});
+     }
+    });
+    layer.on('click',function(){
+     const owners = getCountryOwners();
+     const owner = owners[iso];
+     if(owner){
+      if(owner.username === window.noinCurrentUser){
+       showOwnedCountry(iso);
+      }else{
+       const hasCountry = Object.values(owners).some(
+        item => item.username === window.noinCurrentUser
+       );
+       if(hasCountry) showOtherPlayer(iso);
+       else alert('این کشور قبلاً توسط شخص دیگری انتخاب شده است.');
+      }
+      return;
+     }
+     const hasCountry = Object.values(owners).some(
+      item => item.username === window.noinCurrentUser
+     );
+     if(hasCountry) showFreeCountryPanel(name, iso, alpha2);
+     else showCountryConfirm(name, iso, alpha2);
+    });
+   }
+  }).addTo(map);
+
+  window.noinWorldBounds = L.geoJSON(data).getBounds();
+ } catch(error) {
+  console.error(error);
+  document.getElementById('worldMap').innerHTML =
+   '<div style="color:white;text-align:center;padding:80px 15px">خطا در بارگذاری نقشه؛ اتصال اینترنت را بررسی کنید.</div>';
+ }
+ setTimeout(()=>map.invalidateSize(),300);
+})();
+</script>
+
+</body>
+</html>
