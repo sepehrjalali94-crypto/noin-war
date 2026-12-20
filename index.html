@@ -710,7 +710,7 @@ body.playing header { display:none !important; }
    <input id="loginPass" type="password" required placeholder="رمز عبور">
 
    <div class="error" id="loginError"></div>
-   <button type="button" class="submit" onclick="window.loginUser(event)">ورود به بازی</button>
+   <button type="submit" class="submit">ورود به بازی</button>
   </form>
 
   <span class="switch" onclick="showRegister()">ثبت نام</span>
@@ -887,6 +887,7 @@ body.playing header { display:none !important; }
 
 
 <script>
+const NOIN_API = "https://noin-war.onrender.com";
 function showLogin(){
  document.getElementById('register').classList.add('hidden');
  document.getElementById('login').classList.remove('hidden');
@@ -913,48 +914,56 @@ function startGame(){
 
  },5000);
 }
-function registerUser(e){
+async function registerUser(e){
  e.preventDefault();
- let user=document.getElementById('regUser').value.trim();
- let pass=document.getElementById('regPass').value;
- let repeat=document.getElementById('regRepeat').value;
- let error=document.getElementById('regError');
- let users=getUsers();
-
- if(users[user]){
-  error.textContent='نام کاربری تکراری است';
-  return;
- }
+ const user=document.getElementById('regUser').value.trim();
+ const pass=document.getElementById('regPass').value;
+ const repeat=document.getElementById('regRepeat').value;
+ const error=document.getElementById('regError');
+ error.textContent='';
  if(pass!==repeat){
   error.textContent='رمزهای عبور یکسان نیستند';
   return;
  }
- users[user]=pass;
- localStorage.setItem('noin_users',JSON.stringify(users));
- localStorage.setItem('noin_current_user',user);
- startGame();
-}
-window.loginUser = function(e){
-
- if(e){ e.preventDefault(); e.stopPropagation(); }
- const user=document.getElementById('loginUser').value.trim();
- const pass=document.getElementById('loginPass').value;
- const errorBox=document.getElementById('loginError');
- errorBox.textContent='';
  try {
-  const users=getUsers();
-  if(!users[user]){
-   errorBox.textContent='نام کاربری پیدا نشد';
-   return;
-  }
-  if(users[user]!==pass){
-   errorBox.textContent='رمز عبور اشتباه است';
+  const response=await fetch(NOIN_API+'/api/register',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({username:user,password:pass})
+  });
+  const result=await response.json();
+  if(!response.ok){
+   error.textContent=result.message || 'خطا در ثبت‌نام';
    return;
   }
   localStorage.setItem('noin_current_user',user);
   startGame();
  } catch(err) {
-  errorBox.textContent='خطا در خواندن اطلاعات حساب';
+  error.textContent='ارتباط با سرور برقرار نشد';
+  console.error(err);
+ }
+}
+window.loginUser = async function(e){
+ if(e){e.preventDefault();e.stopPropagation();}
+ const user=document.getElementById('loginUser').value.trim();
+ const pass=document.getElementById('loginPass').value;
+ const errorBox=document.getElementById('loginError');
+ errorBox.textContent='';
+ try {
+  const response=await fetch(NOIN_API+'/api/login',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({username:user,password:pass})
+  });
+  const result=await response.json();
+  if(!response.ok){
+   errorBox.textContent=result.message || 'نام کاربری یا رمز عبور اشتباه است';
+   return;
+  }
+  localStorage.setItem('noin_current_user',result.username);
+  startGame();
+ } catch(err) {
+  errorBox.textContent='ارتباط با سرور برقرار نشد';
   console.error(err);
  }
 };
