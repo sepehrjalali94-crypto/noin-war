@@ -14,6 +14,23 @@ def add_cors(response):
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     return response
 
+def init_db():
+    with sqlite3.connect(DB_PATH) as db:
+        db.executescript("""
+        CREATE TABLE IF NOT EXISTS players (username TEXT PRIMARY KEY, created_at TEXT DEFAULT CURRENT_TIMESTAMP, password_hash TEXT);
+        CREATE TABLE IF NOT EXISTS wallets (username TEXT PRIMARY KEY, coins INTEGER NOT NULL DEFAULT 30);
+        CREATE TABLE IF NOT EXISTS bans (username TEXT PRIMARY KEY, reason TEXT NOT NULL, banned_by TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS player_ranks (username TEXT PRIMARY KEY, rank_title TEXT NOT NULL, updated_by TEXT NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS player_stats (username TEXT PRIMARY KEY, wars INTEGER NOT NULL DEFAULT 0, play_days INTEGER NOT NULL DEFAULT 0, last_day TEXT NOT NULL DEFAULT "");
+        CREATE TABLE IF NOT EXISTS country_owners (country_code TEXT PRIMARY KEY, username TEXT NOT NULL, country_name TEXT);
+        CREATE TABLE IF NOT EXISTS global_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, message TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS private_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT NOT NULL, receiver TEXT NOT NULL, message TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS server_info (id INTEGER PRIMARY KEY, version TEXT NOT NULL);
+        INSERT OR IGNORE INTO server_info (id, version) VALUES (1, '1.0');
+        """)
+
+init_db()
+
 def get_db():
     return sqlite3.connect(DB_PATH)
 
