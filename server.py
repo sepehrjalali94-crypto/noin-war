@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 import os
 import sqlite3
 from pathlib import Path
@@ -191,6 +191,18 @@ def login():
         return jsonify({"success": False, "message": "نام کاربری یا رمز عبور اشتباه است"}), 401
 
     return jsonify({"success": True, "username": username})
+
+@app.route("/")
+def home():
+    return send_from_directory(BASE_DIR, "index.html")
+
+@app.route("/<path:filename>")
+def game_assets(filename):
+    allowed_files = {"countries-lite.geojson", "population-data.json", "store-loading.jpg", "store-main.png"}
+    if filename not in allowed_files:
+        return jsonify({"error": "Not found"}), 404
+    return send_from_directory(BASE_DIR, filename)
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8091)), debug=False)
