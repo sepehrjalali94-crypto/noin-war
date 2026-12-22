@@ -969,8 +969,10 @@ window.loginUser = async function(e){
 };
 </script>
 <script>
-const savedUsers = JSON.parse(localStorage.getItem('noin_users') || '{}');
-if (Object.keys(savedUsers).length > 0) {
+const currentUser = localStorage.getItem('noin_current_user');
+if (currentUser) {
+ startGame();
+} else {
  document.getElementById('register').classList.add('hidden');
  document.getElementById('login').classList.remove('hidden');
 }
