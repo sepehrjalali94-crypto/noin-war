@@ -673,7 +673,7 @@ body.playing header { display:none !important; }
  <button class="login-top" onclick="showLogin()">ورود</button>
 </header>
 
-<section class="screen hidden" id="register">
+<section class="screen" id="register">
  <div class="panel">
   <h2>ایجاد حساب کاربری</h2>
 
@@ -969,13 +969,7 @@ window.loginUser = async function(e){
 };
 </script>
 <script>
-const currentUser = localStorage.getItem('noin_current_user');
-if (currentUser) {
- startGame();
-} else {
- document.getElementById('register').classList.add('hidden');
- document.getElementById('login').classList.remove('hidden');
-}
+startGame();
 </script>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
