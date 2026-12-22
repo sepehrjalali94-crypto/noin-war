@@ -702,9 +702,9 @@ body.playing header { display:none !important; }
  <div class="panel">
   <h2>ورود به NOIN WAR</h2>
 
-  <form onsubmit="loginUser(event)">
+  <form onsubmit="window.loginUser(event)">
    <label>نام کاربری خود را وارد کنید</label>
-   <input id="loginUser" required placeholder="نام کاربری">
+   <input id="loginUsername" required placeholder="نام کاربری">
 
    <label>رمز عبور را وارد کنید</label>
    <input id="loginPass" type="password" required placeholder="رمز عبور">
@@ -945,7 +945,7 @@ async function registerUser(e){
 }
 window.loginUser = async function(e){
  if(e){e.preventDefault();e.stopPropagation();}
- const user=document.getElementById('loginUser').value.trim();
+ const user=document.getElementById('loginUsername').value.trim();
  const pass=document.getElementById('loginPass').value;
  const errorBox=document.getElementById('loginError');
  errorBox.textContent='';
